@@ -9,6 +9,7 @@ import java.util.Optional;
 
 public interface PreguntaRepository extends JpaRepository<Pregunta, String> {
     long countByDocumentoId(String documentoId);
+    int countByDocumentoIdAndIdLessThan(String documentoId, String preguntaId);
 
     @Query("""
             select distinct p from Pregunta p

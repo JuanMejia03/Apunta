@@ -2,6 +2,7 @@ package com.juanm.backendapi.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -43,7 +44,7 @@ public class Reto {
     private EstadoReto estado = EstadoReto.EN_PROCESO;
 
     @OneToMany(mappedBy = "reto", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<RespuestaUsuario> respuestasUsuario;
+    private List<RespuestaUsuario> respuestasUsuario = new ArrayList<>();
 
     // Constructors, Getters, and Setters
     public Reto() {}
@@ -68,4 +69,5 @@ public class Reto {
     public void setXpGanado(int xpGanado) { this.xpGanado = xpGanado; }
     public EstadoReto getEstado() { return estado; }
     public void setEstado(EstadoReto estado) { this.estado = estado; }
+    public List<RespuestaUsuario> getRespuestasUsuario() { return respuestasUsuario; }
 }

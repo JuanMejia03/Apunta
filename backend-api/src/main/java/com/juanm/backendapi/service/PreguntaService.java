@@ -46,7 +46,10 @@ public class PreguntaService {
         if (!documentos.existsByIdAndUsuarioId(documentoId, usuarioId)) {
             throw documentoNoEncontrado();
         }
+        return listarPreguntas(documentoId, usuarioId);
+    }
 
+    List<PreguntaDto> listarPreguntas(String documentoId, String usuarioId) {
         return preguntas.buscarConOpciones(documentoId, usuarioId).stream()
                 .map(pregunta -> new PreguntaDto(pregunta.getId(), pregunta.getEnunciado(), pregunta.getTema(),
                         pregunta.getOpciones().stream()
@@ -58,17 +61,24 @@ public class PreguntaService {
 
     @Transactional(readOnly = true)
     public ResultadoRespuestaDto responder(String documentoId, String preguntaId, String usuarioId, String opcionId) {
+        return resultadoRespuesta(buscarOpcion(documentoId, preguntaId, usuarioId, opcionId));
+    }
+
+    Opcion buscarOpcion(String documentoId, String preguntaId, String usuarioId, String opcionId) {
         Pregunta pregunta = preguntas.buscarUnaConOpciones(preguntaId, documentoId, usuarioId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pregunta no encontrada."));
 
-        Opcion opcion = pregunta.getOpciones().stream()
+        return pregunta.getOpciones().stream()
                 .filter(candidata -> candidata.getId().equals(opcionId))
                 .findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "La opción seleccionada no pertenece a la pregunta."));
 
-        return new ResultadoRespuestaDto(pregunta.getId(), opcion.getId(),
-                opcion.isEsCorrecta(), pregunta.getRetroalimentacion());
+    }
+
+    static ResultadoRespuestaDto resultadoRespuesta(Opcion opcion) {
+        return new ResultadoRespuestaDto(opcion.getPregunta().getId(), opcion.getId(),
+                opcion.isEsCorrecta(), opcion.getPregunta().getRetroalimentacion());
     }
 
     public ResultadoGeneracionDto generar(String documentoId, String usuarioId) {
