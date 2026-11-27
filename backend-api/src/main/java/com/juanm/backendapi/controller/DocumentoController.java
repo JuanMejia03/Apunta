@@ -1,5 +1,6 @@
 package com.juanm.backendapi.controller;
 
+import com.juanm.backendapi.dto.documento.DocumentoSubidoDto;
 import com.juanm.backendapi.dto.documento.SubirDocumentoDto;
 import com.juanm.backendapi.dto.pregunta.ResultadoGeneracionDto;
 import com.juanm.backendapi.service.DocumentoService;
@@ -11,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -23,6 +25,12 @@ public class DocumentoController {
     public DocumentoController(DocumentoService documentoService, PreguntaService preguntaService) {
         this.documentoService = documentoService;
         this.preguntaService = preguntaService;
+    }
+
+    @GetMapping
+    public List<DocumentoSubidoDto> listar(
+            @RequestParam @NotBlank @Size(max = 36) String usuarioId) {
+        return documentoService.listarPorUsuario(usuarioId);
     }
 
     @PostMapping("/{documentoId}/preguntas/generar")

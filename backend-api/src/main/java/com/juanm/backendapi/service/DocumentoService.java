@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -26,6 +27,11 @@ public class DocumentoService {
         this.storageService = storageService;
         this.pdfService = pdfService;
         this.documentoRepository = documentoRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public List<DocumentoSubidoDto> listarPorUsuario(String usuarioId) {
+        return documentoRepository.listarMetadatosPorUsuario(usuarioId);
     }
 
     @Transactional
