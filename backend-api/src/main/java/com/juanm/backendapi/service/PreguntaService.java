@@ -4,6 +4,7 @@ import com.juanm.backendapi.dto.pregunta.OpcionDto;
 import com.juanm.backendapi.dto.pregunta.PreguntaDto;
 import com.juanm.backendapi.dto.pregunta.PreguntaGeneradaDto;
 import com.juanm.backendapi.dto.pregunta.ResultadoGeneracionDto;
+import com.juanm.backendapi.dto.pregunta.ResultadoRespuestaDto;
 import com.juanm.backendapi.integration.gemini.GeminiPreguntasClient;
 import com.juanm.backendapi.model.Documento;
 import com.juanm.backendapi.model.Opcion;
@@ -53,6 +54,21 @@ public class PreguntaService {
                                 .map(opcion -> new OpcionDto(opcion.getId(), opcion.getLiteral(), opcion.getTexto()))
                                 .toList()))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ResultadoRespuestaDto responder(String documentoId, String preguntaId, String usuarioId, String opcionId) {
+        Pregunta pregunta = preguntas.buscarUnaConOpciones(preguntaId, documentoId, usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pregunta no encontrada."));
+
+        Opcion opcion = pregunta.getOpciones().stream()
+                .filter(candidata -> candidata.getId().equals(opcionId))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "La opción seleccionada no pertenece a la pregunta."));
+
+        return new ResultadoRespuestaDto(pregunta.getId(), opcion.getId(),
+                opcion.isEsCorrecta(), pregunta.getRetroalimentacion());
     }
 
     public ResultadoGeneracionDto generar(String documentoId, String usuarioId) {
