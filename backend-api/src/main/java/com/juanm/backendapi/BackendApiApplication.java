@@ -18,8 +18,7 @@ public class BackendApiApplication {
 	public CommandLineRunner testDatabaseConnection(DataSource dataSource) {
 		return args -> {
 			try (Connection connection = dataSource.getConnection()) {
-				System.out.println("¡CONEXIÓN EXITOSA A MARIADB!");
-				System.out.println("Base de datos: " + connection.getCatalog());
+				System.out.println("Conexion a la base de datos");
 				System.out.println("Driver: " + connection.getMetaData().getDriverName());
 			} catch (Exception e) {
 				System.err.println("ERROR AL CONECTAR A LA BASE DE DATOS: " + e.getMessage());
