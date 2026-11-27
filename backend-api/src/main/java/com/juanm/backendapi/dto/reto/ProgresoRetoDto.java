@@ -7,5 +7,6 @@ public record ProgresoRetoDto(
         EstadoReto estado,
         int totalPreguntas,
         int respondidas,
-        int respuestasAcertadas
+        int respuestasAcertadas,
+        int xpGanado
 ) {}

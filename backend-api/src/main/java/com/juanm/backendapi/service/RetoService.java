@@ -9,6 +9,7 @@ import com.juanm.backendapi.model.Reto;
 import com.juanm.backendapi.repository.DocumentoRepository;
 import com.juanm.backendapi.repository.PreguntaRepository;
 import com.juanm.backendapi.repository.RetoRepository;
+import com.juanm.backendapi.repository.UsuarioRepository;
 import jakarta.persistence.EntityManager;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -21,17 +22,21 @@ import java.util.UUID;
 
 @Service
 public class RetoService {
+    private static final int XP_POR_ACIERTO = 10;
+
     private final DocumentoRepository documentos;
     private final PreguntaRepository preguntas;
     private final RetoRepository retos;
+    private final UsuarioRepository usuarios;
     private final PreguntaService preguntaService;
     private final EntityManager entityManager;
 
     public RetoService(DocumentoRepository documentos, PreguntaRepository preguntas, RetoRepository retos,
-                       PreguntaService preguntaService, EntityManager entityManager) {
+                       UsuarioRepository usuarios, PreguntaService preguntaService, EntityManager entityManager) {
         this.documentos = documentos;
         this.preguntas = preguntas;
         this.retos = retos;
+        this.usuarios = usuarios;
         this.preguntaService = preguntaService;
         this.entityManager = entityManager;
     }
@@ -87,17 +92,31 @@ public class RetoService {
             reto.setRespuestasAcertadas(reto.getRespuestasAcertadas() + 1);
         }
         if (reto.getRespuestasUsuario().size() == reto.getTotalPreguntas()) {
-            LocalDateTime fechaFin = LocalDateTime.now();
-            long segundos = Duration.between(reto.getFechaInicio(), fechaFin).getSeconds();
-            reto.setFechaFin(fechaFin);
-            reto.setDuracionSegundos((int) Math.clamp(segundos, 0, Integer.MAX_VALUE));
-            reto.setEstado(EstadoReto.COMPLETADO);
+            completar(reto);
         }
         return new RespuestaRetoDto(progreso(reto), PreguntaService.resultadoRespuesta(opcion));
     }
 
+    private void completar(Reto reto) {
+        LocalDateTime fechaFin = LocalDateTime.now();
+        long segundos = Duration.between(reto.getFechaInicio(), fechaFin).getSeconds();
+        reto.setFechaFin(fechaFin);
+        reto.setDuracionSegundos((int) Math.clamp(segundos, 0, Integer.MAX_VALUE));
+        reto.setEstado(EstadoReto.COMPLETADO);
+        int xpGanado = calcularXp(reto);
+        reto.setXpGanado(xpGanado);
+        if (xpGanado > 0) {
+            usuarios.acumularXp(reto.getUsuario().getId(), xpGanado);
+        }
+    }
+
     private static ProgresoRetoDto progreso(Reto reto) {
+        int xpGanado = reto.getEstado() == EstadoReto.EN_PROCESO ? calcularXp(reto) : reto.getXpGanado();
         return new ProgresoRetoDto(reto.getId(), reto.getEstado(), reto.getTotalPreguntas(),
-                reto.getRespuestasUsuario().size(), reto.getRespuestasAcertadas());
+                reto.getRespuestasUsuario().size(), reto.getRespuestasAcertadas(), xpGanado);
+    }
+
+    private static int calcularXp(Reto reto) {
+        return reto.getRespuestasAcertadas() * XP_POR_ACIERTO;
     }
 }
