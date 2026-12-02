@@ -6,9 +6,11 @@ import com.juanm.backendapi.model.Documento;
 import com.juanm.backendapi.model.TipoDocumento;
 import com.juanm.backendapi.model.Usuario;
 import com.juanm.backendapi.repository.DocumentoRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
@@ -32,6 +34,14 @@ public class DocumentoService {
     @Transactional(readOnly = true)
     public List<DocumentoSubidoDto> listarPorUsuario(String usuarioId) {
         return documentoRepository.listarMetadatosPorUsuario(usuarioId);
+    }
+
+    @Transactional
+    public void eliminar(String documentoId, String usuarioId) {
+        Documento documento = documentoRepository.findForUpdateByIdAndUsuarioId(documentoId, usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Documento no encontrado."));
+        storageService.prepararEliminacion(documento.getRutaAlmacenamiento(), documento.getUsuario().getId());
+        documentoRepository.eliminarConCascada(documentoId, usuarioId);
     }
 
     @Transactional

@@ -5,6 +5,7 @@ import com.juanm.backendapi.model.Documento;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -31,4 +32,8 @@ public interface DocumentoRepository extends JpaRepository<Documento, String> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Documento> findForUpdateByIdAndUsuarioId(String id, String usuarioId);
+
+    @Modifying(clearAutomatically = true)
+    @Query("delete from Documento d where d.id = :id and d.usuario.id = :usuarioId")
+    void eliminarConCascada(String id, String usuarioId);
 }

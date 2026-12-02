@@ -33,6 +33,14 @@ public class DocumentoController {
         return documentoService.listarPorUsuario(usuarioId);
     }
 
+    @DeleteMapping("/{documentoId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void eliminar(
+            @PathVariable @NotBlank @Size(max = 36) String documentoId,
+            @RequestParam @NotBlank @Size(max = 36) String usuarioId) {
+        documentoService.eliminar(documentoId, usuarioId);
+    }
+
     @PostMapping("/{documentoId}/preguntas/generar")
     public ResponseEntity<ResultadoGeneracionDto> generarPreguntas(
             @PathVariable @NotBlank @Size(max = 36) String documentoId,
