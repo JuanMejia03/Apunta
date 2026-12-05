@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Apunta
 
-## Getting Started
+Frontend en Next.js para convertir apuntes en preguntas y practicar con retos.
 
-First, run the development server:
+## Desarrollo local
 
-```bash
+Inicia la API Java de `../backend-api`. El frontend usa `http://127.0.0.1:8085` por defecto, que es el puerto publicado por el Docker Compose del proyecto. Si tu API escucha en otra dirección, agrega `APUNTA_API_URL=http://127.0.0.1:8080` a `.env.local` y ajusta el valor.
+
+Instala las dependencias y arranca el frontend desde esta carpeta.
+
+```sh
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre [Apunta](http://localhost:3000). El frontend selecciona el primer perfil disponible en Java y permite cambiar de perfil si hay varios. La API admite archivos PDF de hasta 15 MB. La generación de preguntas para documentos nuevos requiere Gemini configurado en Java.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Flujo de estudio
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. El inicio consulta los perfiles y los archivos guardados. Al subir un PDF, envía `file` y `usuarioId` a `POST /api/documentos/subir`.
+2. Al elegir un archivo, consulta sus preguntas, las genera si hacen falta e inicia un reto en la API.
+3. Cada respuesta se guarda en el reto. El resumen usa los aciertos y la XP de Java. La revisión usa la retroalimentación recibida durante ese intento.
 
-## Learn More
+La API actual admite consulta de perfiles existentes. El cronómetro muestra tiempo transcurrido y las respuestas de la revisión están disponibles hasta volver al inicio o recargar la página.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`npm run lint` verifica el código y `npm run build` genera la versión de producción.
